@@ -8,7 +8,7 @@ Authors are welcome to use it as a personal reading-roulette **or** drop it on
 their own website as a fun game for readers (pre-loaded with their own books,
 themed to their brand). It's free to use and adapt — see [LICENSE](LICENSE).
 
-![Wheel of Comfort Reads — a single-file book-picker wheel in a teal-and-copper Art Deco style](preview.svg)
+![Wheel of Comfort Reads — a single-file book-picker wheel in a teal-and-copper Art Deco style](preview.png)
 
 ---
 
