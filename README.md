@@ -8,8 +8,7 @@ Authors are welcome to use it as a personal reading-roulette **or** drop it on
 their own website as a fun game for readers (pre-loaded with their own books,
 themed to their brand). It's free to use and adapt — see [LICENSE](LICENSE).
 
-![A spinning wheel of book titles in a teal-and-copper Art Deco style](#)
-<!-- Tip: replace the line above with a real screenshot once you've themed it. -->
+![Wheel of Comfort Reads — a single-file book-picker wheel in a teal-and-copper Art Deco style](preview.svg)
 
 ---
 
