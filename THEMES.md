@@ -1,21 +1,29 @@
 # Themes
 
-Four ready-made color schemes for the wheel. The first one is what ships in
-`index.html` today; the other three are alternates.
+All four of these color schemes are **already built into `index.html`**. The row
+of buttons under the intro switches between them live, and the wheel remembers
+your pick. This file is the reference: the exact colors in each one, plus
+copy-paste prompts for when you want to tweak a theme or build your own.
 
-## How to apply a theme
+## How to use them
 
-**Easy way (recommended):** open this folder in Claude Code, Codex, or Cowork and
-paste the theme's prompt — it's the line in the grey box under each theme. The
-assistant re-colors every part of the wheel for you (page background, panels,
-buttons, the metallic rim, the slices, and the confetti).
+**Just want to look?** Open `index.html` and click the theme buttons. Done.
 
-**By hand:** each theme lists its hex codes by role. Match them to the variables
-in the `:root` block of `index.html` and to `WHEEL_COLORS` / `CONFETTI_COLORS` in
-the `<script>`. (See [PERSONALIZE.md](PERSONALIZE.md) §3 for where those live.)
-A full hand-retheme also means changing a few background gradients that use
-fixed colors — which is exactly the fiddly part the "easy way" does for you, so
-for a full color change the AI route is genuinely worth it.
+**Want to lock one in for your site?** Set `DEFAULT_THEME` to its key (shown
+under each theme below) and turn `SHOW_THEME_SWITCHER` to `false` — both are near
+the top of the `<script>`. See [PERSONALIZE.md](PERSONALIZE.md) §4.
+
+> 💬 *"Set the default theme to Forest & Honey and hide the switcher."*
+
+**Want to change a theme's colors, or add your own?** Each theme is an entry in
+the `THEMES` block in the `<script>`. The easiest route is to hand the prompt
+under each theme (or your own brand colors) to Claude Code / Codex / Cowork:
+
+> 💬 *"In index.html, change the Deco Lounge theme to use my brand colors:
+> [list]. Keep the slice text readable."*
+
+By hand, match the hex codes below to that theme's `css`, `slices`, `confetti`,
+and `rim` values. (See [PERSONALIZE.md](PERSONALIZE.md) §3.)
 
 > **Tip:** these are *starting points*. The best theme is your own brand colors.
 > Just tell your assistant: *"Re-theme the wheel using my brand palette: [your

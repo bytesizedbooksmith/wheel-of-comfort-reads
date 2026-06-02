@@ -86,45 +86,50 @@ text near the top of the `<body>`. Find the section marked **`HEADER TEXT`**:
 
 ---
 
-## 3. Change the colors
+## 3. Colors & themes
 
-Color lives in **three** places. The easy way handles all of them at once:
+The wheel comes with **four built-in themes** — Deco Lounge, Midnight & Gold,
+Rose Quartz, and Forest & Honey — and a little row of buttons under the intro
+that switches between them live. (See §4 for turning that row on or off.)
 
-> 💬 *"Re-theme the whole wheel to my brand: deep plum background, warm gold
-> accents, soft cream text. Update the page background, the panels, the wheel
-> rim, the slice colors, and the confetti so everything matches."*
+**To recolor to YOUR brand** — the whole point — easiest first:
 
-If you'd rather understand the pieces (or tweak by hand):
+> 💬 *"Re-theme the wheel to my brand colors: [your hex codes or color names].
+> Update the page background, panels, wheel rim, slices, and confetti so it all
+> matches, and make it the default theme."*
 
-1. **The page chrome** (background, panels, buttons, headings) is built from the
-   variables in the **`:root`** block near the top of the `<style>`. Change a
-   hex code like `--copper: #b9744a;` and it updates everywhere that color is
-   used. Hex codes are those `#abc123` color values — you can grab yours from
-   your brand kit or any color picker.
+By hand: every theme is an entry in the **`THEMES`** block inside the
+`<script>`. To tweak one, change its colors there:
 
-2. **The wheel slices** are set separately in **`WHEEL_COLORS`** (in the
-   `EDIT HERE` block in the `<script>`). Each line is one slice color:
-   ```js
-   { fill: "#14403a", ink: "#f4e9d6" },  // fill = wedge, ink = text on it
-   ```
-   Add or remove lines to change how many colors cycle. Make sure each `ink`
-   reads clearly against its `fill`.
+- the **`css`** values feed the page (background, panels, buttons, text);
+- **`slices`** are the wedge colors (`fill` = wedge, `ink` = the text on it —
+  keep them readable against each other);
+- **`confetti`** and **`rim`** color the wheel's celebration and metal edge.
 
-3. **The confetti** colors are the `CONFETTI_COLORS` line right below that.
+To add a brand-new theme, copy a whole entry, give it a new key and `label`,
+change the colors, and point `DEFAULT_THEME` (see §4) at it.
 
-For ready-made schemes (with the exact hex codes already chosen), see
+Ready-made palettes — every hex spelled out, plus copy-paste prompts — are in
 **[THEMES.md](THEMES.md)**.
 
 ---
 
-## 4. Apply a ready-made theme
+## 4. The theme switcher (preview, then lock)
 
-Open **[THEMES.md](THEMES.md)**, pick a look you like, and:
+Two settings near the top of the `<script>` control the row of theme buttons:
 
-> 💬 *"Apply the 'Midnight & Gold' theme from THEMES.md to index.html."*
+```js
+const SHOW_THEME_SWITCHER = true;      // false hides the buttons
+const DEFAULT_THEME = "deco-lounge";   // which theme loads first
+```
 
-Your assistant will handle every color spot for you. Each theme in that file
-also lists its hex codes if you want to apply them by hand.
+- **While you're deciding:** leave `SHOW_THEME_SWITCHER` **on** and click the
+  buttons to see all the looks. The wheel remembers your last pick.
+- **On your published site:** usually set `DEFAULT_THEME` to your favorite and
+  switch `SHOW_THEME_SWITCHER` to **`false`**, so readers just see your brand
+  with no buttons. (With the switcher off, every visitor gets `DEFAULT_THEME`.)
+
+> 💬 *"Set the default theme to Rose Quartz and hide the theme switcher."*
 
 ---
 

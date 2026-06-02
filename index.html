@@ -19,19 +19,19 @@
 
   <style>
     /* ================================================================
-       YOUR BRAND COLORS LIVE HERE
+       COLORS LIVE IN TWO PLACES
        ----------------------------------------------------------------
-       Every color on the PAGE (background, panels, buttons, text) is
-       built from the variables below. Change a value here and it
-       updates everywhere it is used.
+       1. These :root variables are the STARTING look (the "Deco Lounge"
+          theme). The page (background, panels, buttons, text) is built
+          from them.
+       2. The full set of themes — including this one and three others —
+          is defined in the THEMES block near the top of the <script> at
+          the bottom of this file. The theme switcher swaps between them
+          live, and that's also where you'd edit colors or add your own.
 
-       NOTE: the spinning wheel itself is drawn separately — its slice
-       colors are in the WHEEL_COLORS list near the top of the <script>
-       at the bottom of this file. To fully rebrand, change both.
-
-       Easiest path: open this folder in Claude Code / Codex / Cowork
-       and say e.g. "Change the wheel to my brand colors: deep plum
-       and gold." See PERSONALIZE.md and THEMES.md.
+       To rebrand: either edit a theme in that THEMES block, or just open
+       this folder in Claude Code / Codex / Cowork and say e.g. "Re-theme
+       the wheel to deep plum and gold." See PERSONALIZE.md and THEMES.md.
        ================================================================ */
     :root {
       color-scheme: dark;
@@ -64,6 +64,16 @@
       --marble-1: #fbf6ee;
       --marble-2: #f1e4d2;
 
+      /* Larger backgrounds, set as whole values so a theme can swap them */
+      --body-grad:
+        radial-gradient(120% 90% at 50% -10%, rgba(217,154,108,0.16), transparent 55%),
+        radial-gradient(100% 80% at 50% 120%, rgba(12,36,34,0.85), transparent 60%),
+        linear-gradient(160deg, #103330 0%, #0d2a28 45%, #0a201e 100%);
+      --stage-grad:
+        radial-gradient(circle at 50% 46%, rgba(217,154,108,0.2), transparent 46%),
+        linear-gradient(155deg, #11403a, #0b2624 70%);
+      --result-grad: linear-gradient(150deg, #14403a, #0e302c);
+
       --radius: 4px;
       --shadow-panel: 0 32px 90px rgba(4, 18, 17, 0.55);
 
@@ -80,10 +90,7 @@
       margin: 0;
       min-height: 100vh;
       color: var(--cream);
-      background:
-        radial-gradient(120% 90% at 50% -10%, rgba(217,154,108,0.16), transparent 55%),
-        radial-gradient(100% 80% at 50% 120%, rgba(12,36,34,0.85), transparent 60%),
-        linear-gradient(160deg, #103330 0%, #0d2a28 45%, #0a201e 100%);
+      background: var(--body-grad);
       background-attachment: fixed;
     }
 
@@ -184,6 +191,43 @@
       font-size: clamp(1.05rem, 2.2vw, 1.32rem);
       font-weight: 500;
       line-height: 1.5;
+    }
+
+    /* ---------- Theme switcher (hidden when SHOW_THEME_SWITCHER is false) ---------- */
+    .theme-switch {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin: 22px auto 0;
+    }
+    .theme-switch[hidden] { display: none; }
+    .theme-swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px 6px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(217,154,108,0.38);
+      background: rgba(255,250,242,0.05);
+      color: rgba(244,233,214,0.78);
+      font-family: var(--ui);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: border-color 150ms ease, color 150ms ease, background 150ms ease, transform 150ms ease;
+    }
+    .theme-swatch:hover { transform: translateY(-1px); color: var(--cream-soft); border-color: var(--copper); }
+    .theme-swatch.is-active {
+      color: var(--cream-soft);
+      border-color: var(--copper-bright);
+      background: rgba(217,154,108,0.16);
+    }
+    .theme-swatch .dot {
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.25), 0 1px 3px rgba(0,0,0,0.3);
     }
 
     /* ---------- Layout ---------- */
@@ -437,8 +481,7 @@
       min-height: 96px;
       padding: 16px 18px;
       border-radius: var(--radius);
-      background:
-        linear-gradient(150deg, #14403a, #0e302c);
+      background: var(--result-grad);
       border: 1px solid rgba(217,154,108,0.4);
       box-shadow: inset 0 0 30px rgba(0,0,0,0.25);
     }
@@ -476,9 +519,7 @@
       place-items: center;
       overflow: hidden;
       padding: 30px;
-      background:
-        radial-gradient(circle at 50% 46%, rgba(217,154,108,0.2), transparent 46%),
-        linear-gradient(155deg, #11403a, #0b2624 70%);
+      background: var(--stage-grad);
     }
     /* sunburst behind wheel */
     .sunburst {
@@ -515,6 +556,10 @@
       filter: drop-shadow(0 5px 6px rgba(5,18,17,0.55));
     }
     .pointer svg { display: block; }
+    /* pointer colors follow the theme */
+    .pointer .p-fill { fill: var(--copper-bright); }
+    .pointer .p-line { stroke: var(--cream); }
+    .pointer .p-dot  { fill: var(--copper-glow); stroke: var(--copper-deep); }
     .wheel-stage.spinning .pointer { animation: pointerWobble 90ms ease-in-out infinite; }
     @keyframes pointerWobble { 0%,100% { transform: translateX(-50%) rotate(0); } 50% { transform: translateX(-50%) rotate(-3deg); } }
 
@@ -586,13 +631,15 @@
   <div class="app">
     <!-- ============================================================
          HEADER TEXT — edit the words below to suit your brand.
-         The <em> tags inside the <h1> make that word italic + copper.
+         The <em> tags inside the <h1> make that word italic + accent.
          ============================================================ -->
     <header>
       <div class="kicker">A Library Divination</div>
       <h1>Wheel of <em>Comfort</em> Reads</h1>
       <div class="rule"><span class="diamond"></span></div>
       <p class="intro">Feed the wheel your maybe-next books, give it a spin, and let a little theatrical machinery choose your next cozy landing place.</p>
+      <!-- Theme switcher fills in here via JavaScript (only if SHOW_THEME_SWITCHER is on). -->
+      <div class="theme-switch" id="themeSwitch" role="group" aria-label="Color theme"></div>
     </header>
 
     <main>
@@ -643,9 +690,9 @@ Piranesi"></textarea>
         <div class="wheel-wrap">
           <div class="pointer" aria-hidden="true">
             <svg width="40" height="50" viewBox="0 0 40 50">
-              <polygon points="20,50 2,6 38,6" fill="#d99a6c"></polygon>
-              <polygon points="20,50 2,6 38,6" fill="none" stroke="#f4e9d6" stroke-width="2"></polygon>
-              <circle cx="20" cy="11" r="4.5" fill="#f0c9a3" stroke="#8a4e2e" stroke-width="1.5"></circle>
+              <polygon class="p-fill" points="20,50 2,6 38,6"></polygon>
+              <polygon class="p-line" points="20,50 2,6 38,6" fill="none" stroke-width="2"></polygon>
+              <circle class="p-dot" cx="20" cy="11" r="4.5" stroke-width="1.5"></circle>
             </svg>
           </div>
           <canvas id="wheel" width="1000" height="1000"></canvas>
@@ -660,10 +707,6 @@ Piranesi"></textarea>
   <script>
     /* ================================================================
        EDIT HERE — this whole block is yours to change
-       ----------------------------------------------------------------
-       You can safely edit the four lists below. Everything after the
-       "end of edit block" line is the machinery that runs the wheel —
-       you don't need to touch it (but you can).
        ================================================================ */
 
     // The books shown the very first time someone opens the wheel.
@@ -685,26 +728,161 @@ Piranesi"></textarea>
       "The House in the Cerulean Sea"
     ];
 
-    // Wheel slice colors. The wheel cycles through this list in order.
-    //   fill = the wedge color
-    //   ink  = the text color printed on that wedge (use a color that
-    //          reads clearly against the fill)
-    // Add or remove entries freely. See THEMES.md for ready-made sets.
-    const WHEEL_COLORS = [
-      { fill: "#14403a", ink: "#f4e9d6" }, // deep teal
-      { fill: "#d4837a", ink: "#3a1714" }, // blush
-      { fill: "#b9744a", ink: "#fdf2e4" }, // copper
-      { fill: "#2c625b", ink: "#f4e9d6" }, // soft teal
-      { fill: "#e8d6ba", ink: "#173f3b" }, // sand / marble
-      { fill: "#a8554d", ink: "#fbeee6" }  // deep blush
-    ];
+    // ---- Theme settings -------------------------------------------------
+    // Show the little row of theme buttons under the intro?
+    //   true  = visitors can switch themes (great while you're deciding)
+    //   false = locked to DEFAULT_THEME; the buttons disappear
+    const SHOW_THEME_SWITCHER = true;
+    // Which theme loads first. Must match one of the keys in THEMES below.
+    const DEFAULT_THEME = "deco-lounge";
 
-    // Colors of the confetti that bursts when a book is chosen.
-    const CONFETTI_COLORS = ["#d99a6c", "#d4837a", "#cda35c", "#2c625b", "#f4e9d6", "#b9744a", "#e29c92"];
+    // ---- Themes ---------------------------------------------------------
+    // Each theme sets the page colors (the `css` block, which feeds the
+    // CSS variables up top) plus the wheel's own colors (rim, slices,
+    // confetti, etc., which are drawn on a canvas and can't use CSS).
+    // Edit a theme's colors here, or copy one and add your own brand theme.
+    // See THEMES.md for the palettes spelled out.
+    const THEMES = {
+      "deco-lounge": {
+        label: "Deco Lounge",
+        css: {
+          "--teal-deep": "#0c2422", "--teal": "#143f3a", "--teal-soft": "#2c625b", "--teal-line": "#3c726a",
+          "--copper": "#b9744a", "--copper-bright": "#d99a6c", "--copper-glow": "#f0c9a3", "--copper-deep": "#8a4e2e",
+          "--blush": "#d4837a", "--blush-bright": "#e29c92", "--blush-deep": "#a8554d",
+          "--gold": "#cda35c", "--gold-bright": "#e6c98a",
+          "--cream": "#f4e9d6", "--cream-soft": "#fbf5ea", "--sand": "#e8d6ba",
+          "--ink": "#20100c", "--ink-soft": "#4a342b", "--muted": "#8c7a6a",
+          "--marble-1": "#fbf6ee", "--marble-2": "#f1e4d2",
+          "--body-grad": "radial-gradient(120% 90% at 50% -10%, rgba(217,154,108,0.16), transparent 55%), radial-gradient(100% 80% at 50% 120%, rgba(12,36,34,0.85), transparent 60%), linear-gradient(160deg, #103330 0%, #0d2a28 45%, #0a201e 100%)",
+          "--stage-grad": "radial-gradient(circle at 50% 46%, rgba(217,154,108,0.2), transparent 46%), linear-gradient(155deg, #11403a, #0b2624 70%)",
+          "--result-grad": "linear-gradient(150deg, #14403a, #0e302c)"
+        },
+        rim: ["#f0c9a3", "#b9744a", "#d99a6c", "#8a4e2e"],
+        rimShadow: "#7a4327",
+        studLight: "#f4e9d6", studDark: "#3a1d0e",
+        ring: "#f4e9d6", ringInner: "rgba(138,78,46,0.5)",
+        emptyFill: "#e8d6ba", emptyStroke: "#cda35c",
+        slices: [
+          { fill: "#14403a", ink: "#f4e9d6" },
+          { fill: "#d4837a", ink: "#3a1714" },
+          { fill: "#b9744a", ink: "#fdf2e4" },
+          { fill: "#2c625b", ink: "#f4e9d6" },
+          { fill: "#e8d6ba", ink: "#173f3b" },
+          { fill: "#a8554d", ink: "#fbeee6" }
+        ],
+        confetti: ["#d99a6c", "#d4837a", "#cda35c", "#2c625b", "#f4e9d6", "#b9744a", "#e29c92"]
+      },
+
+      "midnight-gold": {
+        label: "Midnight & Gold",
+        css: {
+          "--teal-deep": "#070d1f", "--teal": "#16224a", "--teal-soft": "#2a3a6b", "--teal-line": "#3a4d82",
+          "--copper": "#c9a24a", "--copper-bright": "#e6c878", "--copper-glow": "#f5e3ad", "--copper-deep": "#8a6b22",
+          "--blush": "#8f76c0", "--blush-bright": "#a890d6", "--blush-deep": "#614e8c",
+          "--gold": "#c9a24a", "--gold-bright": "#e6c878",
+          "--cream": "#f3eede", "--cream-soft": "#fbf8ef", "--sand": "#ded3b4",
+          "--ink": "#16121f", "--ink-soft": "#352b48", "--muted": "#7d7790",
+          "--marble-1": "#fbf6ee", "--marble-2": "#ece2cb",
+          "--body-grad": "radial-gradient(120% 90% at 50% -10%, rgba(230,200,120,0.14), transparent 55%), radial-gradient(100% 80% at 50% 120%, rgba(10,14,30,0.85), transparent 60%), linear-gradient(160deg, #0e1738 0%, #0b1430 45%, #070d1f 100%)",
+          "--stage-grad": "radial-gradient(circle at 50% 46%, rgba(230,200,120,0.18), transparent 46%), linear-gradient(155deg, #16224a, #0a1024 70%)",
+          "--result-grad": "linear-gradient(150deg, #16224a, #0e1838)"
+        },
+        rim: ["#f5e3ad", "#c9a24a", "#e6c878", "#8a6b22"],
+        rimShadow: "#6e5418",
+        studLight: "#f3eede", studDark: "#2a2008",
+        ring: "#f3eede", ringInner: "rgba(138,107,34,0.5)",
+        emptyFill: "#ded3b4", emptyStroke: "#c9a24a",
+        slices: [
+          { fill: "#16224a", ink: "#f3eede" },
+          { fill: "#8f76c0", ink: "#1a1230" },
+          { fill: "#c9a24a", ink: "#2a2008" },
+          { fill: "#2a3a6b", ink: "#f3eede" },
+          { fill: "#ded3b4", ink: "#16224a" },
+          { fill: "#614e8c", ink: "#f3eede" }
+        ],
+        confetti: ["#e6c878", "#8f76c0", "#f3eede", "#c9a24a", "#a890d6"]
+      },
+
+      "rose-quartz": {
+        label: "Rose Quartz",
+        css: {
+          "--teal-deep": "#21121d", "--teal": "#4a2c3a", "--teal-soft": "#5a3a4a", "--teal-line": "#6e4a5a",
+          "--copper": "#c98a73", "--copper-bright": "#e0a98f", "--copper-glow": "#f3d4c0", "--copper-deep": "#9c5f4a",
+          "--blush": "#d98a9e", "--blush-bright": "#e7a6b6", "--blush-deep": "#a85a6e",
+          "--gold": "#cda35c", "--gold-bright": "#e6c98a",
+          "--cream": "#f6ece6", "--cream-soft": "#fbf4ef", "--sand": "#efdcd2",
+          "--ink": "#2a1620", "--ink-soft": "#4a2c38", "--muted": "#9a8088",
+          "--marble-1": "#f8efe9", "--marble-2": "#efdcd2",
+          "--body-grad": "radial-gradient(120% 90% at 50% -10%, rgba(224,169,143,0.16), transparent 55%), radial-gradient(100% 80% at 50% 120%, rgba(33,18,29,0.85), transparent 60%), linear-gradient(160deg, #3a2230 0%, #2c1926 45%, #21121d 100%)",
+          "--stage-grad": "radial-gradient(circle at 50% 46%, rgba(224,169,143,0.2), transparent 46%), linear-gradient(155deg, #4a2c3a, #21121d 70%)",
+          "--result-grad": "linear-gradient(150deg, #4a2c3a, #2c1926)"
+        },
+        rim: ["#f3d4c0", "#c98a73", "#e0a98f", "#9c5f4a"],
+        rimShadow: "#7e4636",
+        studLight: "#f6ece6", studDark: "#3a1f18",
+        ring: "#f6ece6", ringInner: "rgba(156,95,74,0.5)",
+        emptyFill: "#efdcd2", emptyStroke: "#c98a73",
+        slices: [
+          { fill: "#c97a8e", ink: "#3a1722" },
+          { fill: "#d8a48f", ink: "#3a2018" },
+          { fill: "#5a3a4a", ink: "#f6ece6" },
+          { fill: "#8a5a6e", ink: "#f6ece6" },
+          { fill: "#efd9cf", ink: "#4a2530" },
+          { fill: "#a85a6e", ink: "#fbeee9" }
+        ],
+        confetti: ["#e0a98f", "#d98a9e", "#f6ece6", "#c98a73", "#e7a6b6"]
+      },
+
+      "forest-honey": {
+        label: "Forest & Honey",
+        css: {
+          "--teal-deep": "#0a1c11", "--teal": "#143020", "--teal-soft": "#2c4a36", "--teal-line": "#3c5e46",
+          "--copper": "#c78a3a", "--copper-bright": "#e0a85a", "--copper-glow": "#f3d49a", "--copper-deep": "#8a5e22",
+          "--blush": "#cc7a52", "--blush-bright": "#df9670", "--blush-deep": "#a05636",
+          "--gold": "#cda35c", "--gold-bright": "#e6c98a",
+          "--cream": "#f4ecd6", "--cream-soft": "#fbf6e8", "--sand": "#e9dcc0",
+          "--ink": "#1a1208", "--ink-soft": "#3a2c18", "--muted": "#8a8268",
+          "--marble-1": "#f5efdd", "--marble-2": "#e9dcc0",
+          "--body-grad": "radial-gradient(120% 90% at 50% -10%, rgba(224,168,90,0.15), transparent 55%), radial-gradient(100% 80% at 50% 120%, rgba(10,28,17,0.85), transparent 60%), linear-gradient(160deg, #163826 0%, #143020 45%, #0a1c11 100%)",
+          "--stage-grad": "radial-gradient(circle at 50% 46%, rgba(224,168,90,0.18), transparent 46%), linear-gradient(155deg, #14402a, #0c2418 70%)",
+          "--result-grad": "linear-gradient(150deg, #14402a, #0e2417)"
+        },
+        rim: ["#f3d49a", "#c78a3a", "#e0a85a", "#8a5e22"],
+        rimShadow: "#6e4a1a",
+        studLight: "#f4ecd6", studDark: "#2a1c08",
+        ring: "#f4ecd6", ringInner: "rgba(138,94,34,0.5)",
+        emptyFill: "#e9dcc0", emptyStroke: "#c78a3a",
+        slices: [
+          { fill: "#1c4a30", ink: "#f4ecd6" },
+          { fill: "#d99a4c", ink: "#2a1c08" },
+          { fill: "#cc7a52", ink: "#fdf2e4" },
+          { fill: "#4a7a5a", ink: "#f4ecd6" },
+          { fill: "#e8d6b4", ink: "#1a3a24" },
+          { fill: "#6e4a2e", ink: "#f4ecd6" }
+        ],
+        confetti: ["#e0a85a", "#cc7a52", "#4a7a5a", "#f4ecd6", "#d99a4c"]
+      }
+    };
 
     /* ===== end of edit block — the wheel machinery is below ===== */
 
     const STORE_KEY = "wheelOfComfortReads.books.v1";
+    const THEME_KEY = "wheelOfComfortReads.theme.v1";
+
+    function fallbackThemeId() {
+      return THEMES[DEFAULT_THEME] ? DEFAULT_THEME : Object.keys(THEMES)[0];
+    }
+
+    function loadThemeId() {
+      if (!SHOW_THEME_SWITCHER) return fallbackThemeId();
+      try {
+        const t = localStorage.getItem(THEME_KEY);
+        if (t && THEMES[t]) return t;
+      } catch (e) { /* ignore */ }
+      return fallbackThemeId();
+    }
+
+    let theme = THEMES[loadThemeId()];
 
     function loadBooks() {
       try {
@@ -736,6 +914,43 @@ Piranesi"></textarea>
     const resultTitle = document.querySelector("#resultTitle");
     const wheelStage = document.querySelector("#wheelStage");
     const countNote = document.querySelector("#countNote");
+    const themeSwitch = document.querySelector("#themeSwitch");
+
+    /* ---------- Theme application ---------- */
+    function applyTheme(id) {
+      if (!THEMES[id]) return;
+      theme = THEMES[id];
+      const root = document.documentElement;
+      for (const prop in theme.css) {
+        root.style.setProperty(prop, theme.css[prop]);
+      }
+      try { localStorage.setItem(THEME_KEY, id); } catch (e) { /* ignore */ }
+      document.querySelectorAll(".theme-swatch").forEach(b => {
+        b.classList.toggle("is-active", b.dataset.theme === id);
+      });
+      drawWheel();
+    }
+
+    function buildSwitcher() {
+      if (!SHOW_THEME_SWITCHER) { themeSwitch.hidden = true; return; }
+      themeSwitch.innerHTML = "";
+      for (const id in THEMES) {
+        const t = THEMES[id];
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "theme-swatch";
+        b.dataset.theme = id;
+        b.setAttribute("aria-label", "Use the " + t.label + " theme");
+        const dot = document.createElement("span");
+        dot.className = "dot";
+        dot.style.background = "linear-gradient(135deg, " + t.css["--copper-bright"] + ", " + t.css["--blush"] + ")";
+        const lbl = document.createElement("span");
+        lbl.textContent = t.label;
+        b.append(dot, lbl);
+        b.addEventListener("click", () => applyTheme(id));
+        themeSwitch.append(b);
+      }
+    }
 
     function normalizeTitle(title) {
       return title.trim().replace(/\s+/g, " ");
@@ -775,7 +990,7 @@ Piranesi"></textarea>
       return lines;
     }
 
-    function roundedTextColor(i) { return WHEEL_COLORS[i % WHEEL_COLORS.length].ink; }
+    function roundedTextColor(i) { return theme.slices[i % theme.slices.length].ink; }
 
     function drawWheel() {
       const size = canvas.width;
@@ -785,12 +1000,12 @@ Piranesi"></textarea>
       ctx.save();
       ctx.translate(center, center);
 
-      // outer copper rim
+      // outer metallic rim
       const rim = ctx.createLinearGradient(-radius, -radius, radius, radius);
-      rim.addColorStop(0, "#f0c9a3");
-      rim.addColorStop(0.35, "#b9744a");
-      rim.addColorStop(0.65, "#d99a6c");
-      rim.addColorStop(1, "#8a4e2e");
+      rim.addColorStop(0, theme.rim[0]);
+      rim.addColorStop(0.35, theme.rim[1]);
+      rim.addColorStop(0.65, theme.rim[2]);
+      rim.addColorStop(1, theme.rim[3]);
       ctx.beginPath();
       ctx.arc(0, 0, radius + 40, 0, Math.PI * 2);
       ctx.fillStyle = rim;
@@ -799,7 +1014,7 @@ Piranesi"></textarea>
       // rim inner shadow ring
       ctx.beginPath();
       ctx.arc(0, 0, radius + 18, 0, Math.PI * 2);
-      ctx.fillStyle = "#7a4327";
+      ctx.fillStyle = theme.rimShadow;
       ctx.fill();
 
       // studs around the rim
@@ -809,7 +1024,7 @@ Piranesi"></textarea>
         const a = (i / studCount) * Math.PI * 2;
         ctx.beginPath();
         ctx.arc(Math.cos(a) * studR, Math.sin(a) * studR, 4.2, 0, Math.PI * 2);
-        ctx.fillStyle = i % 2 === 0 ? "#f4e9d6" : "#3a1d0e";
+        ctx.fillStyle = i % 2 === 0 ? theme.studLight : theme.studDark;
         ctx.fill();
       }
 
@@ -818,9 +1033,9 @@ Piranesi"></textarea>
       if (state.books.length === 0) {
         ctx.beginPath();
         ctx.arc(0, 0, radius, 0, Math.PI * 2);
-        ctx.fillStyle = "#e8d6ba";
+        ctx.fillStyle = theme.emptyFill;
         ctx.fill();
-        ctx.strokeStyle = "#cda35c";
+        ctx.strokeStyle = theme.emptyStroke;
         ctx.lineWidth = 6;
         ctx.stroke();
         ctx.restore();
@@ -837,10 +1052,10 @@ Piranesi"></textarea>
         ctx.moveTo(0, 0);
         ctx.arc(0, 0, radius, start, end);
         ctx.closePath();
-        ctx.fillStyle = WHEEL_COLORS[index % WHEEL_COLORS.length].fill;
+        ctx.fillStyle = theme.slices[index % theme.slices.length].fill;
         ctx.fill();
 
-        // thin gold divider
+        // thin divider
         ctx.strokeStyle = "rgba(230,201,138,0.85)";
         ctx.lineWidth = 3;
         ctx.stroke();
@@ -869,15 +1084,15 @@ Piranesi"></textarea>
         ctx.restore();
       });
 
-      // cream inner ring outline
+      // inner ring outline
       ctx.beginPath();
       ctx.arc(0, 0, radius, 0, Math.PI * 2);
-      ctx.strokeStyle = "#f4e9d6";
+      ctx.strokeStyle = theme.ring;
       ctx.lineWidth = 10;
       ctx.stroke();
       ctx.beginPath();
       ctx.arc(0, 0, radius - 7, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(138,78,46,0.5)";
+      ctx.strokeStyle = theme.ringInner;
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
@@ -997,6 +1212,7 @@ Piranesi"></textarea>
       const w = r.width, h = r.height;
       const cx = w / 2, cy = h * 0.46;
       const count = 150;
+      const colors = theme.confetti;
       confettiParticles = [];
       for (let i = 0; i < count; i++) {
         const angle = Math.random() * Math.PI * 2;
@@ -1009,7 +1225,7 @@ Piranesi"></textarea>
           size: 5 + Math.random() * 7,
           rot: Math.random() * Math.PI,
           vrot: (Math.random() - 0.5) * 0.3,
-          color: CONFETTI_COLORS[(Math.random() * CONFETTI_COLORS.length) | 0],
+          color: colors[(Math.random() * colors.length) | 0],
           shape: Math.random() < 0.4 ? "rect" : (Math.random() < 0.5 ? "circle" : "diamond"),
           life: 0,
           ttl: 120 + Math.random() * 60
@@ -1082,6 +1298,9 @@ Piranesi"></textarea>
     spinButton.addEventListener("click", spinWheel);
     window.addEventListener("resize", () => { if (confettiParticles.length) sizeConfetti(); });
 
+    /* ---------- Start ---------- */
+    buildSwitcher();
+    applyTheme(loadThemeId());
     render();
     if (state.books.length >= 2) {
       resultTitle.textContent = "Ready when you are.";
