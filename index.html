@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wheel of Comfort Reads</title>
+
+  <!-- ================================================================
+       FONTS
+       The original design uses three free Google Fonts:
+       Cormorant Garamond (the serif), Jost (the sans), Marcellus.
+       They load from Google's servers. If you ever want different
+       fonts, change this link and the --display / --ui / --roman
+       lines in the :root block below.
+       ================================================================ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@400;500;600&family=Marcellus&display=swap" rel="stylesheet">
+
+  <style>
+    /* ================================================================
+       YOUR BRAND COLORS LIVE HERE
+       ----------------------------------------------------------------
+       Every color on the PAGE (background, panels, buttons, text) is
+       built from the variables below. Change a value here and it
+       updates everywhere it is used.
+
+       NOTE: the spinning wheel itself is drawn separately — its slice
+       colors are in the WHEEL_COLORS list near the top of the <script>
+       at the bottom of this file. To fully rebrand, change both.
+
+       Easiest path: open this folder in Claude Code / Codex / Cowork
+       and say e.g. "Change the wheel to my brand colors: deep plum
+       and gold." See PERSONALIZE.md and THEMES.md.
+       ================================================================ */
+    :root {
+      color-scheme: dark;
+
+      /* Palette pulled from the deco lounge reference */
+      --teal-deep: #0c2422;
+      --teal: #143f3a;
+      --teal-soft: #2c625b;
+      --teal-line: #3c726a;
+
+      --copper: #b9744a;
+      --copper-bright: #d99a6c;
+      --copper-glow: #f0c9a3;
+      --copper-deep: #8a4e2e;
+
+      --blush: #d4837a;
+      --blush-bright: #e29c92;
+      --blush-deep: #a8554d;
+
+      --gold: #cda35c;
+      --gold-bright: #e6c98a;
+
+      --cream: #f4e9d6;
+      --cream-soft: #fbf5ea;
+      --sand: #e8d6ba;
+      --ink: #20100c;
+      --ink-soft: #4a342b;
+      --muted: #8c7a6a;
+
+      --marble-1: #fbf6ee;
+      --marble-2: #f1e4d2;
+
+      --radius: 4px;
+      --shadow-panel: 0 32px 90px rgba(4, 18, 17, 0.55);
+
+      --display: "Cormorant Garamond", "Baskerville Old Face", Georgia, serif;
+      --roman: "Marcellus", "Cormorant Garamond", Georgia, serif;
+      --ui: "Jost", "Gill Sans MT", "Segoe UI", system-ui, sans-serif;
+
+      font-family: var(--ui);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--cream);
+      background:
+        radial-gradient(120% 90% at 50% -10%, rgba(217,154,108,0.16), transparent 55%),
+        radial-gradient(100% 80% at 50% 120%, rgba(12,36,34,0.85), transparent 60%),
+        linear-gradient(160deg, #103330 0%, #0d2a28 45%, #0a201e 100%);
+      background-attachment: fixed;
+    }
+
+    /* faint deco pinstripe overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.5;
+      background:
+        repeating-linear-gradient(90deg, rgba(217,154,108,0.045) 0 1px, transparent 1px 78px);
+      mask: radial-gradient(120% 100% at 50% 30%, #000 40%, transparent 92%);
+    }
+
+    button, input, textarea { font: inherit; color: inherit; }
+    button { border: 0; cursor: pointer; background: none; }
+
+    .app {
+      position: relative;
+      width: min(1200px, calc(100vw - 36px));
+      margin: 0 auto;
+      padding: 40px 0 56px;
+    }
+
+    /* ---------- Header ---------- */
+    header {
+      text-align: center;
+      margin-bottom: 34px;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      color: var(--copper-glow);
+      font-family: var(--ui);
+      font-weight: 400;
+      font-size: 0.72rem;
+      letter-spacing: 0.42em;
+      text-transform: uppercase;
+      text-indent: 0.42em;
+    }
+    .kicker::before,
+    .kicker::after {
+      content: "";
+      width: 38px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--copper));
+    }
+    .kicker::after { background: linear-gradient(90deg, var(--copper), transparent); }
+
+    h1 {
+      margin: 12px 0 0;
+      color: var(--cream-soft);
+      font-family: var(--display);
+      font-weight: 600;
+      font-size: clamp(2.8rem, 7.4vw, 5.6rem);
+      line-height: 0.98;
+      letter-spacing: 0.005em;
+      text-shadow: 0 10px 40px rgba(0,0,0,0.45);
+    }
+    h1 em {
+      font-style: italic;
+      font-weight: 500;
+      color: var(--copper-glow);
+    }
+
+    .rule {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      max-width: 460px;
+      margin: 18px auto 0;
+      color: var(--copper);
+    }
+    .rule::before,
+    .rule::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(217,154,108,0.55));
+    }
+    .rule::after { background: linear-gradient(90deg, rgba(217,154,108,0.55), transparent); }
+    .rule .diamond {
+      width: 9px; height: 9px;
+      transform: rotate(45deg);
+      background: var(--copper-bright);
+      box-shadow: 0 0 0 4px rgba(217,154,108,0.16);
+    }
+
+    .intro {
+      max-width: 520px;
+      margin: 18px auto 0;
+      color: rgba(244,233,214,0.74);
+      font-family: var(--display);
+      font-size: clamp(1.05rem, 2.2vw, 1.32rem);
+      font-weight: 500;
+      line-height: 1.5;
+    }
+
+    /* ---------- Layout ---------- */
+    main {
+      display: grid;
+      grid-template-columns: minmax(330px, 0.82fr) minmax(440px, 1.18fr);
+      gap: 26px;
+      align-items: stretch;
+    }
+
+    /* ---------- Deco panel chrome ---------- */
+    .panel {
+      position: relative;
+      border-radius: var(--radius);
+      background:
+        linear-gradient(150deg, var(--marble-1), var(--marble-2));
+      box-shadow: var(--shadow-panel);
+      border: 1px solid rgba(217,154,108,0.5);
+    }
+    /* inner double frame */
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 11px;
+      border: 1px solid rgba(185,116,74,0.42);
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 1;
+    }
+    /* corner brackets */
+    .corners { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+    .corners i {
+      position: absolute;
+      width: 20px; height: 20px;
+      border: 1.5px solid var(--copper);
+      opacity: 0.85;
+    }
+    .corners i:nth-child(1) { top: 16px;    left: 16px;    border-right: 0; border-bottom: 0; }
+    .corners i:nth-child(2) { top: 16px;    right: 16px;   border-left: 0;  border-bottom: 0; }
+    .corners i:nth-child(3) { bottom: 16px; left: 16px;    border-right: 0; border-top: 0; }
+    .corners i:nth-child(4) { bottom: 16px; right: 16px;   border-left: 0;  border-top: 0; }
+
+    /* ---------- Controls ---------- */
+    .controls {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      color: var(--ink);
+    }
+    .controls > *:not(.corners) { position: relative; z-index: 3; }
+
+    .field { display: grid; gap: 9px; }
+
+    label, .section-label, .result-label {
+      color: var(--copper-deep);
+      font-family: var(--ui);
+      font-weight: 500;
+      font-size: 0.7rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+    }
+
+    .entry-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 9px;
+    }
+
+    input, textarea {
+      width: 100%;
+      color: var(--ink);
+      background: rgba(255,252,246,0.85);
+      border: 1px solid rgba(138,78,46,0.32);
+      border-radius: var(--radius);
+      outline: 0;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+      font-family: var(--display);
+      font-size: 1.12rem;
+    }
+    input { min-height: 48px; padding: 0 14px; }
+    textarea {
+      min-height: 104px;
+      resize: vertical;
+      padding: 11px 14px;
+      line-height: 1.4;
+    }
+    input::placeholder, textarea::placeholder {
+      color: rgba(74,52,43,0.45);
+      font-style: italic;
+    }
+    input:focus, textarea:focus {
+      border-color: var(--copper);
+      box-shadow: 0 0 0 3px rgba(212,131,122,0.2);
+      background: #fffdf9;
+    }
+
+    .icon-button {
+      width: 48px;
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius);
+      color: var(--cream-soft);
+      background: linear-gradient(145deg, var(--copper-bright), var(--copper) 55%, var(--copper-deep));
+      box-shadow: inset 0 1px 0 rgba(255,241,223,0.35), 0 5px 14px rgba(138,78,46,0.32);
+      font-size: 1.5rem;
+      font-weight: 300;
+      line-height: 1;
+      transition: transform 150ms ease, filter 150ms ease;
+    }
+    .icon-button:hover { transform: translateY(-1px); filter: brightness(1.05); }
+    .icon-button:active { transform: translateY(0); }
+
+    .list-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .quiet-button {
+      min-height: 38px;
+      padding: 0 15px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border-radius: var(--radius);
+      color: var(--ink-soft);
+      background: linear-gradient(180deg, #fbf3e7, #efddc8);
+      border: 1px solid rgba(138,78,46,0.3);
+      font-family: var(--ui);
+      font-weight: 500;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      transition: transform 150ms ease, background 150ms ease, color 150ms ease;
+    }
+    .quiet-button:hover { transform: translateY(-1px); background: linear-gradient(180deg, #fff7ec, #f3e2cd); }
+    .quiet-button.danger:hover { color: var(--blush-deep); }
+
+    .shelf-meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 11px;
+    }
+    .count-note {
+      color: var(--muted);
+      font-family: var(--ui);
+      font-size: 0.74rem;
+      letter-spacing: 0.02em;
+      text-align: right;
+    }
+    .count-note b { color: var(--copper-deep); font-weight: 600; }
+
+    .book-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 92px;
+      max-height: 196px;
+      overflow-y: auto;
+      align-content: flex-start;
+      padding: 13px;
+      border: 1px solid rgba(138,78,46,0.22);
+      border-radius: var(--radius);
+      background:
+        repeating-linear-gradient(45deg, rgba(185,116,74,0.04) 0 8px, transparent 8px 16px),
+        rgba(255,250,242,0.5);
+      scrollbar-width: thin;
+      scrollbar-color: var(--copper) transparent;
+    }
+    .book-list::-webkit-scrollbar { width: 7px; }
+    .book-list::-webkit-scrollbar-thumb { background: rgba(185,116,74,0.5); border-radius: 4px; }
+
+    .book-chip {
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+      gap: 8px;
+      min-height: 34px;
+      padding: 5px 7px 5px 13px;
+      color: var(--ink);
+      background: var(--cream-soft);
+      border: 1px solid rgba(185,116,74,0.34);
+      border-left: 3px solid var(--copper-bright);
+      border-radius: var(--radius);
+      box-shadow: 0 3px 10px rgba(43,34,25,0.08);
+      font-family: var(--display);
+      font-size: 1.04rem;
+      font-weight: 600;
+    }
+    .book-chip span { overflow-wrap: anywhere; line-height: 1.15; }
+
+    .remove-book {
+      flex: 0 0 auto;
+      width: 22px; height: 22px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--muted);
+      background: rgba(212,131,122,0.14);
+      font-family: var(--ui);
+      font-size: 0.9rem;
+      line-height: 1;
+      transition: color 140ms ease, background 140ms ease;
+    }
+    .remove-book:hover { color: var(--cream-soft); background: var(--blush-deep); }
+
+    .empty-note {
+      margin: 0;
+      color: var(--muted);
+      font-family: var(--display);
+      font-style: italic;
+      font-size: 1.05rem;
+    }
+
+    /* ---------- Spin button ---------- */
+    .spin-button {
+      width: 100%;
+      min-height: 60px;
+      margin-top: 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      border-radius: var(--radius);
+      color: var(--cream-soft);
+      background: linear-gradient(135deg, var(--blush-bright), var(--blush) 42%, var(--blush-deep));
+      border: 1px solid rgba(217,154,108,0.5);
+      box-shadow: inset 0 1px 0 rgba(255,241,223,0.3), 0 14px 30px rgba(120,50,46,0.34);
+      font-family: var(--ui);
+      font-weight: 600;
+      font-size: 0.94rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      text-indent: 0.24em;
+      transition: transform 150ms ease, filter 150ms ease, box-shadow 150ms ease;
+    }
+    .spin-button::before,
+    .spin-button::after {
+      content: "";
+      width: 7px; height: 7px;
+      transform: rotate(45deg);
+      background: var(--copper-glow);
+      box-shadow: 0 0 8px rgba(240,201,163,0.7);
+    }
+    .spin-button:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.04); box-shadow: inset 0 1px 0 rgba(255,241,223,0.3), 0 18px 38px rgba(120,50,46,0.4); }
+    .spin-button:active:not(:disabled) { transform: translateY(0); }
+    .spin-button:disabled { cursor: not-allowed; opacity: 0.5; filter: grayscale(0.2); }
+
+    /* ---------- Result ---------- */
+    .result {
+      min-height: 96px;
+      padding: 16px 18px;
+      border-radius: var(--radius);
+      background:
+        linear-gradient(150deg, #14403a, #0e302c);
+      border: 1px solid rgba(217,154,108,0.4);
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.25);
+    }
+    .result-label { color: var(--copper-glow); margin: 0 0 6px; }
+    .result-title {
+      margin: 0;
+      color: var(--cream-soft);
+      font-family: var(--display);
+      font-weight: 600;
+      font-size: clamp(1.7rem, 4.6vw, 2.5rem);
+      line-height: 1.04;
+      overflow-wrap: anywhere;
+    }
+    .result-title.win { animation: winPulse 700ms cubic-bezier(0.2,0.9,0.3,1.2); color: var(--copper-glow); }
+    @keyframes winPulse {
+      0% { opacity: 0; transform: scale(0.86); filter: blur(3px); }
+      55% { opacity: 1; transform: scale(1.06); filter: blur(0); }
+      100% { transform: scale(1); }
+    }
+
+    .hint {
+      margin: 0;
+      color: var(--muted);
+      font-family: var(--ui);
+      font-size: 0.78rem;
+      line-height: 1.5;
+      letter-spacing: 0.01em;
+    }
+
+    /* ---------- Wheel stage ---------- */
+    .wheel-stage {
+      position: relative;
+      min-height: 660px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 30px;
+      background:
+        radial-gradient(circle at 50% 46%, rgba(217,154,108,0.2), transparent 46%),
+        linear-gradient(155deg, #11403a, #0b2624 70%);
+    }
+    /* sunburst behind wheel */
+    .sunburst {
+      position: absolute;
+      top: 46%; left: 50%;
+      width: 150%; aspect-ratio: 1;
+      transform: translate(-50%,-50%);
+      background: repeating-conic-gradient(from 0deg, rgba(217,154,108,0.07) 0deg 4deg, transparent 4deg 12deg);
+      mask: radial-gradient(circle, #000 8%, rgba(0,0,0,0.5) 34%, transparent 62%);
+      pointer-events: none;
+      z-index: 0;
+      animation: sunspin 120s linear infinite;
+    }
+    @keyframes sunspin { to { transform: translate(-50%,-50%) rotate(360deg); } }
+
+    .wheel-wrap {
+      position: relative;
+      width: min(92%, 540px);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      z-index: 1;
+    }
+    canvas#wheel {
+      width: 100%; height: 100%;
+      filter: drop-shadow(0 28px 44px rgba(2,16,15,0.6));
+    }
+
+    .pointer {
+      position: absolute;
+      top: -10px; left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      filter: drop-shadow(0 5px 6px rgba(5,18,17,0.55));
+    }
+    .pointer svg { display: block; }
+    .wheel-stage.spinning .pointer { animation: pointerWobble 90ms ease-in-out infinite; }
+    @keyframes pointerWobble { 0%,100% { transform: translateX(-50%) rotate(0); } 50% { transform: translateX(-50%) rotate(-3deg); } }
+
+    .hub {
+      position: absolute;
+      width: 25%; aspect-ratio: 1;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      z-index: 2;
+      color: var(--teal-deep);
+      background:
+        radial-gradient(circle at 36% 30%, #ffe6cf, var(--copper-bright) 40%, var(--copper) 72%, var(--copper-deep) 100%);
+      border: 6px solid var(--cream);
+      box-shadow:
+        inset 0 0 18px rgba(84,40,16,0.4),
+        0 0 0 1px rgba(138,78,46,0.6),
+        0 10px 26px rgba(2,15,14,0.5);
+    }
+    .hub::before {
+      content: "";
+      position: absolute;
+      inset: 14%;
+      border-radius: 50%;
+      background: repeating-conic-gradient(from 0deg, rgba(108,52,20,0.22) 0deg 9deg, transparent 9deg 18deg);
+      mask: radial-gradient(circle, transparent 38%, #000 40%);
+    }
+    .hub span {
+      position: relative;
+      font-family: var(--ui);
+      font-weight: 600;
+      font-size: clamp(0.62rem, 1.7vw, 0.92rem);
+      letter-spacing: 0.22em;
+      text-indent: 0.22em;
+      text-transform: uppercase;
+      color: #3a1d0e;
+    }
+
+    /* confetti overlay */
+    canvas#confetti {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 920px) {
+      main { grid-template-columns: 1fr; }
+      .wheel-stage { min-height: auto; padding: 26px 16px 40px; order: -1; }
+      .wheel-wrap { width: min(86%, 480px); }
+    }
+    @media (max-width: 560px) {
+      .app { width: calc(100vw - 22px); padding-top: 28px; }
+      .controls { padding: 20px; }
+      .entry-row { grid-template-columns: 1fr; }
+      .icon-button { width: 100%; }
+      .shelf-meta { flex-direction: column; align-items: flex-start; gap: 4px; }
+      .count-note { text-align: left; }
+      h1 { font-size: clamp(2.6rem, 12vw, 3.6rem); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sunburst, .wheel-stage.spinning .pointer { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- ============================================================
+         HEADER TEXT — edit the words below to suit your brand.
+         The <em> tags inside the <h1> make that word italic + copper.
+         ============================================================ -->
+    <header>
+      <div class="kicker">A Library Divination</div>
+      <h1>Wheel of <em>Comfort</em> Reads</h1>
+      <div class="rule"><span class="diamond"></span></div>
+      <p class="intro">Feed the wheel your maybe-next books, give it a spin, and let a little theatrical machinery choose your next cozy landing place.</p>
+    </header>
+
+    <main>
+      <section class="panel controls" aria-label="Book controls">
+        <div class="corners"><i></i><i></i><i></i><i></i></div>
+
+        <div class="field">
+          <label for="bookInput">Add a book</label>
+          <div class="entry-row">
+            <input id="bookInput" type="text" placeholder="The Blue Castle" autocomplete="off">
+            <button class="icon-button" id="addBook" type="button" aria-label="Add book" title="Add book">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="bulkInput">Paste a few at once</label>
+          <textarea id="bulkInput" placeholder="One title per line
+Howl's Moving Castle
+Piranesi"></textarea>
+          <div class="list-actions">
+            <button class="quiet-button" id="addBulk" type="button">Add Lines</button>
+            <button class="quiet-button" id="loadSample" type="button">Sample Shelf</button>
+            <button class="quiet-button danger" id="clearBooks" type="button">Clear</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="shelf-meta">
+            <span class="section-label">Current Shelf</span>
+            <span class="count-note" id="countNote"></span>
+          </div>
+          <div class="book-list" id="bookList" aria-live="polite"></div>
+        </div>
+
+        <button class="spin-button" id="spinButton" type="button">Spin the Wheel</button>
+
+        <div class="result" aria-live="polite">
+          <p class="result-label">The Wheel Says</p>
+          <p class="result-title" id="resultTitle">Add at least two books.</p>
+        </div>
+
+        <p class="hint">The chosen slice lands beneath the pointer. The result is honestly random — only the drama is carefully calibrated.</p>
+      </section>
+
+      <section class="panel wheel-stage" id="wheelStage" aria-label="Comfort read wheel">
+        <div class="corners"><i></i><i></i><i></i><i></i></div>
+        <div class="sunburst" aria-hidden="true"></div>
+        <div class="wheel-wrap">
+          <div class="pointer" aria-hidden="true">
+            <svg width="40" height="50" viewBox="0 0 40 50">
+              <polygon points="20,50 2,6 38,6" fill="#d99a6c"></polygon>
+              <polygon points="20,50 2,6 38,6" fill="none" stroke="#f4e9d6" stroke-width="2"></polygon>
+              <circle cx="20" cy="11" r="4.5" fill="#f0c9a3" stroke="#8a4e2e" stroke-width="1.5"></circle>
+            </svg>
+          </div>
+          <canvas id="wheel" width="1000" height="1000"></canvas>
+          <!-- The little word in the center of the wheel. Change "Read" if you like. -->
+          <div class="hub" aria-hidden="true"><span>Read</span></div>
+        </div>
+        <canvas id="confetti" aria-hidden="true"></canvas>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /* ================================================================
+       EDIT HERE — this whole block is yours to change
+       ----------------------------------------------------------------
+       You can safely edit the four lists below. Everything after the
+       "end of edit block" line is the machinery that runs the wheel —
+       you don't need to touch it (but you can).
+       ================================================================ */
+
+    // The books shown the very first time someone opens the wheel.
+    // (After that, the wheel remembers whatever the visitor last had.)
+    const DEFAULT_BOOKS = [
+      "The Secret Garden",
+      "Legends & Lattes",
+      "The Blue Castle",
+      "Emily Wilde's Encyclopaedia of Faeries"
+    ];
+
+    // The list loaded when someone clicks the "Sample Shelf" button.
+    const SAMPLE_BOOKS = [
+      "The Blue Castle",
+      "Howl's Moving Castle",
+      "A Psalm for the Wild-Built",
+      "The Long Way to a Small, Angry Planet",
+      "Piranesi",
+      "The House in the Cerulean Sea"
+    ];
+
+    // Wheel slice colors. The wheel cycles through this list in order.
+    //   fill = the wedge color
+    //   ink  = the text color printed on that wedge (use a color that
+    //          reads clearly against the fill)
+    // Add or remove entries freely. See THEMES.md for ready-made sets.
+    const WHEEL_COLORS = [
+      { fill: "#14403a", ink: "#f4e9d6" }, // deep teal
+      { fill: "#d4837a", ink: "#3a1714" }, // blush
+      { fill: "#b9744a", ink: "#fdf2e4" }, // copper
+      { fill: "#2c625b", ink: "#f4e9d6" }, // soft teal
+      { fill: "#e8d6ba", ink: "#173f3b" }, // sand / marble
+      { fill: "#a8554d", ink: "#fbeee6" }  // deep blush
+    ];
+
+    // Colors of the confetti that bursts when a book is chosen.
+    const CONFETTI_COLORS = ["#d99a6c", "#d4837a", "#cda35c", "#2c625b", "#f4e9d6", "#b9744a", "#e29c92"];
+
+    /* ===== end of edit block — the wheel machinery is below ===== */
+
+    const STORE_KEY = "wheelOfComfortReads.books.v1";
+
+    function loadBooks() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr) && arr.every(b => typeof b === "string")) return arr;
+        }
+      } catch (e) { /* ignore */ }
+      return DEFAULT_BOOKS.slice();
+    }
+
+    const state = {
+      books: loadBooks(),
+      rotation: -Math.PI / 2,
+      spinning: false
+    };
+
+    function saveBooks() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state.books)); } catch (e) { /* ignore */ }
+    }
+
+    const canvas = document.querySelector("#wheel");
+    const ctx = canvas.getContext("2d");
+    const bookInput = document.querySelector("#bookInput");
+    const bulkInput = document.querySelector("#bulkInput");
+    const bookList = document.querySelector("#bookList");
+    const spinButton = document.querySelector("#spinButton");
+    const resultTitle = document.querySelector("#resultTitle");
+    const wheelStage = document.querySelector("#wheelStage");
+    const countNote = document.querySelector("#countNote");
+
+    function normalizeTitle(title) {
+      return title.trim().replace(/\s+/g, " ");
+    }
+
+    function addBooks(titles) {
+      const existing = new Set(state.books.map(b => b.toLowerCase()));
+      titles.map(normalizeTitle).filter(Boolean).forEach(title => {
+        const key = title.toLowerCase();
+        if (!existing.has(key)) { state.books.push(title); existing.add(key); }
+      });
+      saveBooks();
+      render();
+    }
+
+    function removeBook(index) {
+      state.books.splice(index, 1);
+      saveBooks();
+      render();
+    }
+
+    function wrapText(text, maxChars, maxLines = 3) {
+      const words = text.split(" ");
+      const lines = [];
+      let line = "";
+      words.forEach(word => {
+        const test = line ? `${line} ${word}` : word;
+        if (test.length > maxChars && line) { lines.push(line); line = word; }
+        else { line = test; }
+      });
+      if (line) lines.push(line);
+      if (lines.length > maxLines) {
+        const kept = lines.slice(0, maxLines);
+        kept[maxLines - 1] = kept[maxLines - 1].replace(/.$/, "…");
+        return kept;
+      }
+      return lines;
+    }
+
+    function roundedTextColor(i) { return WHEEL_COLORS[i % WHEEL_COLORS.length].ink; }
+
+    function drawWheel() {
+      const size = canvas.width;
+      const center = size / 2;
+      const radius = center - 54;
+      ctx.clearRect(0, 0, size, size);
+      ctx.save();
+      ctx.translate(center, center);
+
+      // outer copper rim
+      const rim = ctx.createLinearGradient(-radius, -radius, radius, radius);
+      rim.addColorStop(0, "#f0c9a3");
+      rim.addColorStop(0.35, "#b9744a");
+      rim.addColorStop(0.65, "#d99a6c");
+      rim.addColorStop(1, "#8a4e2e");
+      ctx.beginPath();
+      ctx.arc(0, 0, radius + 40, 0, Math.PI * 2);
+      ctx.fillStyle = rim;
+      ctx.fill();
+
+      // rim inner shadow ring
+      ctx.beginPath();
+      ctx.arc(0, 0, radius + 18, 0, Math.PI * 2);
+      ctx.fillStyle = "#7a4327";
+      ctx.fill();
+
+      // studs around the rim
+      const studCount = 36;
+      const studR = radius + 29;
+      for (let i = 0; i < studCount; i++) {
+        const a = (i / studCount) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * studR, Math.sin(a) * studR, 4.2, 0, Math.PI * 2);
+        ctx.fillStyle = i % 2 === 0 ? "#f4e9d6" : "#3a1d0e";
+        ctx.fill();
+      }
+
+      ctx.rotate(state.rotation);
+
+      if (state.books.length === 0) {
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.fillStyle = "#e8d6ba";
+        ctx.fill();
+        ctx.strokeStyle = "#cda35c";
+        ctx.lineWidth = 6;
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
+
+      const n = state.books.length;
+      const slice = (Math.PI * 2) / n;
+      state.books.forEach((book, index) => {
+        const start = index * slice - Math.PI / 2;
+        const end = start + slice;
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = WHEEL_COLORS[index % WHEEL_COLORS.length].fill;
+        ctx.fill();
+
+        // thin gold divider
+        ctx.strokeStyle = "rgba(230,201,138,0.85)";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // label
+        ctx.save();
+        const mid = start + slice / 2;
+        ctx.rotate(mid);
+        // keep every label upright: flip slices that rotate past vertical
+        const absAngle = (((state.rotation + mid) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const flip = absAngle > Math.PI / 2 && absAngle < Math.PI * 1.5;
+        if (flip) ctx.rotate(Math.PI);
+        ctx.textAlign = flip ? "left" : "right";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = roundedTextColor(index);
+        const fontSize = n > 14 ? 19 : n > 10 ? 22 : n > 7 ? 26 : 30;
+        const lineHeight = fontSize + 4;
+        const labelOuter = radius - 30;
+        const labelX = flip ? -labelOuter : labelOuter;
+        ctx.font = `600 ${fontSize}px "Cormorant Garamond", Georgia, serif`;
+        const lines = wrapText(book, n > 9 ? 14 : 18, n > 12 ? 2 : 3);
+        const maxW = radius * 0.62;
+        lines.forEach((line, li) => {
+          ctx.fillText(line, labelX, (li - (lines.length - 1) / 2) * lineHeight, maxW);
+        });
+        ctx.restore();
+      });
+
+      // cream inner ring outline
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = "#f4e9d6";
+      ctx.lineWidth = 10;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, radius - 7, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(138,78,46,0.5)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function renderList() {
+      bookList.innerHTML = "";
+      if (!state.books.length) {
+        const empty = document.createElement("p");
+        empty.className = "empty-note";
+        empty.textContent = "Your maybe-shelf is empty.";
+        bookList.append(empty);
+        return;
+      }
+      state.books.forEach((book, index) => {
+        const chip = document.createElement("div");
+        chip.className = "book-chip";
+        const title = document.createElement("span");
+        title.textContent = book;
+        const remove = document.createElement("button");
+        remove.className = "remove-book";
+        remove.type = "button";
+        remove.title = `Remove ${book}`;
+        remove.setAttribute("aria-label", `Remove ${book}`);
+        remove.textContent = "✕";
+        remove.addEventListener("click", () => removeBook(index));
+        chip.append(title, remove);
+        bookList.append(chip);
+      });
+    }
+
+    function updateSpinState() {
+      spinButton.disabled = state.spinning || state.books.length < 2;
+      const count = state.books.length;
+      const noun = count === 1 ? "title" : "titles";
+      countNote.innerHTML = `<b>${count}</b> ${noun} &middot; loveliest with 3&ndash;12`;
+      if (state.books.length < 2 && !state.spinning) {
+        resultTitle.textContent = "Add at least two books.";
+        resultTitle.classList.remove("win");
+      }
+    }
+
+    function render() {
+      renderList();
+      drawWheel();
+      updateSpinState();
+    }
+
+    function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+    function selectedIndexForRotation(rotation) {
+      const count = state.books.length;
+      const slice = (Math.PI * 2) / count;
+      const normalized = ((rotation % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      const localPointer = ((-Math.PI / 2 - normalized) + Math.PI * 4) % (Math.PI * 2);
+      const wheelAngle = (localPointer + Math.PI / 2) % (Math.PI * 2);
+      return Math.floor(wheelAngle / slice) % count;
+    }
+
+    function spinWheel() {
+      if (state.spinning || state.books.length < 2) return;
+      const count = state.books.length;
+      const targetIndex = Math.floor(Math.random() * count);
+      const slice = (Math.PI * 2) / count;
+      const sliceCenter = targetIndex * slice - Math.PI / 2 + slice / 2;
+      const pointerAngle = -Math.PI / 2;
+      const fullTurns = 5 + Math.floor(Math.random() * 3);
+      const jitter = (Math.random() - 0.5) * slice * 0.5;
+      const start = state.rotation;
+      const end = start + fullTurns * Math.PI * 2 + pointerAngle - sliceCenter + jitter;
+      const duration = 4400 + Math.random() * 800;
+      const startedAt = performance.now();
+
+      state.spinning = true;
+      resultTitle.textContent = "Choosing…";
+      resultTitle.classList.remove("win");
+      wheelStage.classList.add("spinning");
+      updateSpinState();
+
+      function frame(now) {
+        const progress = Math.min((now - startedAt) / duration, 1);
+        state.rotation = start + (end - start) * easeOutCubic(progress);
+        drawWheel();
+        if (progress < 1) { requestAnimationFrame(frame); return; }
+        state.rotation = end;
+        const landedIndex = selectedIndexForRotation(state.rotation);
+        resultTitle.textContent = state.books[landedIndex];
+        resultTitle.classList.remove("win");
+        void resultTitle.offsetWidth;
+        resultTitle.classList.add("win");
+        state.spinning = false;
+        wheelStage.classList.remove("spinning");
+        updateSpinState();
+        launchConfetti();
+      }
+      requestAnimationFrame(frame);
+    }
+
+    /* ---------- Confetti ---------- */
+    const confettiCanvas = document.querySelector("#confetti");
+    const cctx = confettiCanvas.getContext("2d");
+    let confettiParticles = [];
+    let confettiRAF = null;
+
+    function sizeConfetti() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const r = wheelStage.getBoundingClientRect();
+      confettiCanvas.width = r.width * dpr;
+      confettiCanvas.height = r.height * dpr;
+      cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return r;
+    }
+
+    function launchConfetti() {
+      const r = sizeConfetti();
+      const w = r.width, h = r.height;
+      const cx = w / 2, cy = h * 0.46;
+      const count = 150;
+      confettiParticles = [];
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 5 + Math.random() * 11;
+        confettiParticles.push({
+          x: cx, y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 6,
+          g: 0.18 + Math.random() * 0.12,
+          size: 5 + Math.random() * 7,
+          rot: Math.random() * Math.PI,
+          vrot: (Math.random() - 0.5) * 0.3,
+          color: CONFETTI_COLORS[(Math.random() * CONFETTI_COLORS.length) | 0],
+          shape: Math.random() < 0.4 ? "rect" : (Math.random() < 0.5 ? "circle" : "diamond"),
+          life: 0,
+          ttl: 120 + Math.random() * 60
+        });
+      }
+      if (confettiRAF) cancelAnimationFrame(confettiRAF);
+      animateConfetti();
+    }
+
+    function animateConfetti() {
+      cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      let alive = false;
+      confettiParticles.forEach(p => {
+        p.life++;
+        if (p.life > p.ttl) return;
+        alive = true;
+        p.vy += p.g;
+        p.vx *= 0.99;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        const fade = Math.max(0, 1 - (p.life - p.ttl * 0.6) / (p.ttl * 0.4));
+        cctx.save();
+        cctx.globalAlpha = Math.min(1, fade);
+        cctx.translate(p.x, p.y);
+        cctx.rotate(p.rot);
+        cctx.fillStyle = p.color;
+        if (p.shape === "rect") {
+          cctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+        } else if (p.shape === "circle") {
+          cctx.beginPath(); cctx.arc(0, 0, p.size / 2, 0, Math.PI * 2); cctx.fill();
+        } else {
+          cctx.beginPath();
+          cctx.moveTo(0, -p.size / 2); cctx.lineTo(p.size / 2, 0);
+          cctx.lineTo(0, p.size / 2); cctx.lineTo(-p.size / 2, 0);
+          cctx.closePath(); cctx.fill();
+        }
+        cctx.restore();
+      });
+      if (alive) { confettiRAF = requestAnimationFrame(animateConfetti); }
+      else { cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height); }
+    }
+
+    /* ---------- Events ---------- */
+    document.querySelector("#addBook").addEventListener("click", () => {
+      addBooks([bookInput.value]);
+      bookInput.value = "";
+      bookInput.focus();
+    });
+    bookInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); document.querySelector("#addBook").click(); }
+    });
+    document.querySelector("#addBulk").addEventListener("click", () => {
+      addBooks(bulkInput.value.split(/\r?\n/));
+      bulkInput.value = "";
+    });
+    document.querySelector("#loadSample").addEventListener("click", () => {
+      state.books = [];
+      addBooks(SAMPLE_BOOKS);
+      resultTitle.textContent = "Ready when you are.";
+      resultTitle.classList.remove("win");
+    });
+    document.querySelector("#clearBooks").addEventListener("click", () => {
+      state.books = [];
+      saveBooks();
+      resultTitle.textContent = "Add at least two books.";
+      resultTitle.classList.remove("win");
+      render();
+    });
+    spinButton.addEventListener("click", spinWheel);
+    window.addEventListener("resize", () => { if (confettiParticles.length) sizeConfetti(); });
+
+    render();
+    if (state.books.length >= 2) {
+      resultTitle.textContent = "Ready when you are.";
+    }
+  </script>
+</body>
+</html>

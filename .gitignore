@@ -1,0 +1,6 @@
+# OS / editor clutter — nothing here needs to go to GitHub
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*~
